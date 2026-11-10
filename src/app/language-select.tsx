@@ -1,6 +1,8 @@
 import React, { useMemo, useState } from "react";
 import {
+  ActivityIndicator,
   Image,
+  ImageStyle,
   KeyboardAvoidingView,
   Platform,
   ScrollView,
@@ -11,7 +13,8 @@ import {
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { useRouter } from "expo-router";
+import { Redirect, useRouter } from "expo-router";
+import { useAuth } from "@clerk/expo";
 import { images } from "@/constants/images";
 import { SUPPORTED_LANGUAGES } from "@/data/language";
 import { useLanguageStore } from "@/store/language-store";
@@ -41,32 +44,14 @@ function SearchIcon() {
 
 export default function LanguageSelectScreen() {
   const router = useRouter();
-  const { selectedLanguageId, setSelectedLanguage } = useLanguageStore();
+  const { isLoaded, isSignedIn } = useAuth();
+  const { selectedLanguageId, setSelectedLanguage, hasHydrated } =
+    useLanguageStore();
 
   // Local selection state (allows user to preview and confirm)
-  const [activeId, setActiveId] = useState<string>(selectedLanguageId || "es");
+  const [userSelectedId, setUserSelectedId] = useState<string | null>(null);
+  const activeId = userSelectedId ?? selectedLanguageId ?? "es";
   const [searchQuery, setSearchQuery] = useState<string>("");
-
-  const handleBack = () => {
-    if (router.canGoBack()) {
-      router.back();
-    } else {
-      router.replace("/");
-    }
-  };
-
-  const handleSelectLanguage = (langId: string) => {
-    setActiveId(langId);
-  };
-
-  const handleConfirmLanguage = () => {
-    setSelectedLanguage(activeId);
-    if (router.canGoBack()) {
-      router.back();
-    } else {
-      router.replace("/");
-    }
-  };
 
   const filteredLanguages = useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
@@ -79,6 +64,41 @@ export default function LanguageSelectScreen() {
         lang.nativeName.toLowerCase().includes(query)
     );
   }, [searchQuery]);
+
+  const handleBack = () => {
+    if (!selectedLanguageId) {
+      return;
+    }
+    if (router.canGoBack()) {
+      router.back();
+    } else {
+      router.replace("/");
+    }
+  };
+
+  const handleSelectLanguage = (langId: string) => {
+    setUserSelectedId(langId);
+  };
+
+  const handleConfirmLanguage = () => {
+    if (!activeId) return;
+    setSelectedLanguage(activeId);
+    router.replace("/");
+  };
+
+  if (!isLoaded || !hasHydrated) {
+    return (
+      <SafeAreaView style={styles.safeArea}>
+        <View style={styles.loadingContainer}>
+          <ActivityIndicator size="large" color="#6C4EF5" />
+        </View>
+      </SafeAreaView>
+    );
+  }
+
+  if (!isSignedIn) {
+    return <Redirect href="/onboarding" />;
+  }
 
   return (
     <SafeAreaView style={styles.safeArea}>
@@ -93,16 +113,20 @@ export default function LanguageSelectScreen() {
         >
           {/* HEADER ROW */}
           <View className="relative flex-row items-center justify-between pb-4 pt-1">
-            <TouchableOpacity
-              accessibilityLabel="Go back"
-              accessibilityRole="button"
-              activeOpacity={0.7}
-              onPress={handleBack}
-              hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
-              className="h-9 w-9 items-center justify-center rounded-full"
-            >
-              <ChevronLeft />
-            </TouchableOpacity>
+            {selectedLanguageId ? (
+              <TouchableOpacity
+                accessibilityLabel="Go back"
+                accessibilityRole="button"
+                activeOpacity={0.7}
+                onPress={handleBack}
+                hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
+                className="h-9 w-9 items-center justify-center rounded-full"
+              >
+                <ChevronLeft />
+              </TouchableOpacity>
+            ) : (
+              <View className="h-9 w-9" />
+            )}
 
             <Text className="font-poppins-semibold text-[19px] text-text-primary">
               Choose a language
@@ -198,7 +222,7 @@ export default function LanguageSelectScreen() {
             {filteredLanguages.length === 0 && (
               <View className="items-center justify-center py-10">
                 <Text className="font-poppins-medium text-[15px] text-text-secondary">
-                  No languages found matching "{searchQuery}"
+                  No languages found matching &ldquo;{searchQuery}&rdquo;
                 </Text>
                 <TouchableOpacity
                   onPress={() => setSearchQuery("")}
@@ -230,7 +254,7 @@ export default function LanguageSelectScreen() {
           <View style={styles.earthContainer} pointerEvents="none">
             <Image
               source={images.earth}
-              style={styles.earthImage}
+              style={styles.earthImage as ImageStyle}
               resizeMode="contain"
             />
           </View>
@@ -241,6 +265,11 @@ export default function LanguageSelectScreen() {
 }
 
 const styles = StyleSheet.create({
+  loadingContainer: {
+    flex: 1,
+    alignItems: "center",
+    justifyContent: "center",
+  },
   safeArea: {
     flex: 1,
     backgroundColor: "#FFFFFF",
