@@ -22,16 +22,34 @@ export default function Index() {
   const { isLoaded, isSignedIn } = useAuth();
   const { user } = useUser();
   const { signOut } = useClerk();
-  const { selectedLanguage } = useLanguageStore();
+  const {
+    selectedLanguage,
+    selectedLanguageId,
+    hasHydrated,
+    clearLanguage,
+  } = useLanguageStore();
   const [isSigningOut, setIsSigningOut] = useState(false);
+  const [isClearingStorage, setIsClearingStorage] = useState(false);
 
-  if (!isLoaded) {
-    return null;
+  if (!isLoaded || !hasHydrated) {
+    return (
+      <SafeAreaView style={styles.safeArea}>
+        <View style={styles.loadingContainer}>
+          <ActivityIndicator size="large" color="#6C4EF5" />
+        </View>
+      </SafeAreaView>
+    );
   }
 
   if (!isSignedIn) {
     return <Redirect href="/onboarding" />;
   }
+
+  if (!selectedLanguageId || !selectedLanguage) {
+    return <Redirect href="/language-select" />;
+  }
+
+  const currentLanguage = selectedLanguage;
 
   const displayName =
     user?.firstName ||
@@ -50,7 +68,9 @@ export default function Index() {
       console.error("Sign out error:", err);
       const maybeError = err as { message?: string };
       if (Platform.OS === "web") {
-        window.alert(maybeError?.message || "Failed to sign out.");
+        if (typeof window !== "undefined") {
+          window.alert(maybeError?.message || "Failed to sign out.");
+        }
       } else {
         Alert.alert("Error", maybeError?.message || "Failed to sign out.");
       }
@@ -59,11 +79,35 @@ export default function Index() {
     }
   };
 
+  const handleClearStorage = async () => {
+    if (isClearingStorage) return;
+    setIsClearingStorage(true);
+    try {
+      await clearLanguage();
+      router.replace("/language-select");
+    } catch (err: unknown) {
+      console.error("Clear storage error:", err);
+      const maybeError = err as { message?: string };
+      if (Platform.OS === "web") {
+        if (typeof window !== "undefined") {
+          window.alert(maybeError?.message || "Failed to clear storage.");
+        }
+      } else {
+        Alert.alert("Error", maybeError?.message || "Failed to clear storage.");
+      }
+    } finally {
+      setIsClearingStorage(false);
+    }
+  };
+
   const handleSignOut = () => {
     if (isSigningOut) return;
 
     if (Platform.OS === "web") {
-      const confirmed = window.confirm("Are you sure you want to sign out?");
+      const confirmed =
+        typeof window !== "undefined"
+          ? window.confirm("Are you sure you want to sign out?")
+          : true;
       if (confirmed) {
         void performSignOut();
       }
@@ -105,14 +149,14 @@ export default function Index() {
               onPress={() => router.push("/language-select")}
               style={styles.languagePill}
               accessibilityRole="button"
-              accessibilityLabel={`Current language: ${selectedLanguage.name}. Tap to change.`}
+              accessibilityLabel={`Current language: ${currentLanguage.name}. Tap to change.`}
             >
               <FlagIcon
-                code={selectedLanguage.code}
+                code={currentLanguage.code}
                 size={22}
-                flagEmoji={selectedLanguage.flagEmoji}
+                flagEmoji={currentLanguage.flagEmoji}
               />
-              <Text style={styles.languagePillText}>{selectedLanguage.name}</Text>
+              <Text style={styles.languagePillText}>{currentLanguage.name}</Text>
               <View style={styles.dropdownChevron} />
             </TouchableOpacity>
 
@@ -184,20 +228,20 @@ export default function Index() {
           onPress={() => router.push("/language-select")}
           style={styles.languageCard}
           accessibilityRole="button"
-          accessibilityLabel={`Currently learning ${selectedLanguage.name}. Tap to change language.`}
+          accessibilityLabel={`Currently learning ${currentLanguage.name}. Tap to change language.`}
         >
           <View style={styles.languageCardLeft}>
             <FlagIcon
-              code={selectedLanguage.code}
+              code={currentLanguage.code}
               size={42}
-              flagEmoji={selectedLanguage.flagEmoji}
+              flagEmoji={currentLanguage.flagEmoji}
             />
             <View style={styles.languageCardTextCol}>
               <Text style={styles.languageCardLabel}>Learning Language</Text>
               <Text style={styles.languageCardName}>
-                {selectedLanguage.name}{" "}
+                {currentLanguage.name}{" "}
                 <Text style={styles.languageCardNative}>
-                  ({selectedLanguage.nativeName})
+                  ({currentLanguage.nativeName})
                 </Text>
               </Text>
             </View>
@@ -239,13 +283,29 @@ export default function Index() {
           <TouchableOpacity
             activeOpacity={0.8}
             onPress={handleSignOut}
-            disabled={isSigningOut}
+            disabled={isSigningOut || isClearingStorage}
             style={styles.signOutBtn}
           >
             {isSigningOut ? (
               <ActivityIndicator size="small" color="#FF4D4F" />
             ) : (
               <Text style={styles.signOutBtnText}>Sign Out</Text>
+            )}
+          </TouchableOpacity>
+
+          {/* CLEAR ASYNC STORAGE ACTION (FOR TESTING STATE) */}
+          <TouchableOpacity
+            activeOpacity={0.8}
+            onPress={handleClearStorage}
+            disabled={isClearingStorage || isSigningOut}
+            style={styles.clearStorageBtn}
+            accessibilityRole="button"
+            accessibilityLabel="Clear storage for testing"
+          >
+            {isClearingStorage ? (
+              <ActivityIndicator size="small" color="#6B7280" />
+            ) : (
+              <Text style={styles.clearStorageBtnText}>Clear Storage (Test)</Text>
             )}
           </TouchableOpacity>
         </View>
@@ -255,6 +315,11 @@ export default function Index() {
 }
 
 const styles = StyleSheet.create({
+  loadingContainer: {
+    flex: 1,
+    alignItems: "center",
+    justifyContent: "center",
+  },
   safeArea: {
     flex: 1,
     backgroundColor: "#F8F9FD",
@@ -586,5 +651,21 @@ const styles = StyleSheet.create({
     fontFamily: "Poppins-SemiBold",
     fontSize: 15,
     color: "#FF4D4F",
+  },
+  clearStorageBtn: {
+    width: "100%",
+    height: 48,
+    borderRadius: 16,
+    backgroundColor: "#F3F4F6",
+    borderWidth: 1,
+    borderColor: "#E5E7EB",
+    alignItems: "center",
+    justifyContent: "center",
+    marginTop: 12,
+  },
+  clearStorageBtnText: {
+    fontFamily: "Poppins-Medium",
+    fontSize: 14,
+    color: "#4B5563",
   },
 });

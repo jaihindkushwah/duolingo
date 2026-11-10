@@ -3,6 +3,7 @@ import {
   ActivityIndicator,
   Alert,
   Image,
+  ImageStyle,
   ScrollView,
   StyleSheet,
   Text,
@@ -268,7 +269,7 @@ export default function SignUpScreen() {
 
             <Image
               source={images.mascotAuth}
-              style={styles.mascotImage}
+              style={styles.mascotImage as ImageStyle}
               resizeMode="contain"
             />
           </View>
@@ -359,7 +360,7 @@ export default function SignUpScreen() {
             >
               <Image
                 source={images.googleIcon}
-                style={styles.socialIcon}
+                style={styles.socialIcon as ImageStyle}
                 resizeMode="contain"
               />
               <Text className="font-poppins-medium text-[15px] text-text-primary">
@@ -376,7 +377,7 @@ export default function SignUpScreen() {
             >
               <Image
                 source={images.facebookIcon}
-                style={styles.socialIcon}
+                style={styles.socialIcon as ImageStyle}
                 resizeMode="contain"
               />
               <Text className="font-poppins-medium text-[15px] text-text-primary">
@@ -393,7 +394,7 @@ export default function SignUpScreen() {
             >
               <Image
                 source={images.appleIcon}
-                style={styles.socialIcon}
+                style={styles.socialIcon as ImageStyle}
                 resizeMode="contain"
               />
               <Text className="font-poppins-medium text-[15px] text-text-primary">
