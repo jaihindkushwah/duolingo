@@ -3,6 +3,7 @@ import {
   ActivityIndicator,
   Alert,
   Image,
+  Platform,
   ScrollView,
   StyleSheet,
   Text,
@@ -37,26 +38,44 @@ export default function Index() {
 
   const email = user?.primaryEmailAddress?.emailAddress || "";
 
+  const performSignOut = async () => {
+    setIsSigningOut(true);
+    try {
+      await signOut();
+      router.replace("/onboarding");
+    } catch (err: unknown) {
+      console.error("Sign out error:", err);
+      const maybeError = err as { message?: string };
+      if (Platform.OS === "web") {
+        window.alert(maybeError?.message || "Failed to sign out.");
+      } else {
+        Alert.alert("Error", maybeError?.message || "Failed to sign out.");
+      }
+    } finally {
+      setIsSigningOut(false);
+    }
+  };
+
   const handleSignOut = () => {
-    Alert.alert("Sign Out", "Are you sure you want to sign out?", [
-      { text: "Cancel", style: "cancel" },
-      {
-        text: "Sign Out",
-        style: "destructive",
-        onPress: async () => {
-          setIsSigningOut(true);
-          try {
-            await signOut();
-            router.replace("/onboarding");
-          } catch (err: unknown) {
-            const maybeError = err as { message?: string };
-            Alert.alert("Error", maybeError?.message || "Failed to sign out.");
-          } finally {
-            setIsSigningOut(false);
-          }
+    if (isSigningOut) return;
+
+    if (Platform.OS === "web") {
+      const confirmed = window.confirm("Are you sure you want to sign out?");
+      if (confirmed) {
+        void performSignOut();
+      }
+    } else {
+      Alert.alert("Sign Out", "Are you sure you want to sign out?", [
+        { text: "Cancel", style: "cancel" },
+        {
+          text: "Sign Out",
+          style: "destructive",
+          onPress: () => {
+            void performSignOut();
+          },
         },
-      },
-    ]);
+      ]);
+    }
   };
 
   return (
