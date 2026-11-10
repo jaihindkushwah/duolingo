@@ -17,6 +17,11 @@ import splashIcon from "@/assets/images/splash-icon.png";
 import streakFire from "@/assets/images/streak-fire.png";
 import treasure from "@/assets/images/treasure.png";
 
+// Placeholder portrait for AI Vision Teacher (Sofia)
+const aiTeacherAvatar = {
+  uri: "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=400&q=80",
+};
+
 export const images = {
   androidIconBackground,
   androidIconForeground,
@@ -36,6 +41,7 @@ export const images = {
   splashIcon,
   streakFire,
   treasure,
+  aiTeacherAvatar,
 } as const;
 
 export default images;
