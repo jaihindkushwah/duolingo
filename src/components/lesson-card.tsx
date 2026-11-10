@@ -95,7 +95,7 @@ export function LessonCard({
 
         {!isInProgress && !isCompleted && (
           <View style={styles.lockContainer}>
-            <LessonLockIcon size={22} color="#6366F1" />
+            <LessonLockIcon size={22} color="#64748B" />
           </View>
         )}
       </View>

@@ -19,6 +19,10 @@ import treasure from "@/assets/images/treasure.png";
 import lessonHeroCafe from "@/assets/images/lesson-hero-cafe-clean.png";
 import lessonIconCafe from "@/assets/images/lesson-icon-cafe.png";
 import bookmarkRibbon from "@/assets/images/bookmark-ribbon.png";
+import studentAvatar from "@/assets/images/student-avatar.png";
+import aiTeacherFoxPreview from "@/assets/images/ai-teacher-fox-preview.png";
+import aiTeacherCardBg from "@/assets/images/ai-teacher-clean-card.png";
+import aiTeacherCleanCard from "@/assets/images/ai-teacher-clean-card.png";
 
 // Placeholder portrait for AI Vision Teacher (Sofia)
 const aiTeacherAvatar = {
@@ -73,6 +77,10 @@ export const images = {
   lessonHeroCafe,
   lessonIconCafe,
   bookmarkRibbon,
+  studentAvatar,
+  aiTeacherFoxPreview,
+  aiTeacherCardBg,
+  aiTeacherCleanCard,
   aiTeacherAvatar,
   lessonTopicPlaceholders,
 } as const;

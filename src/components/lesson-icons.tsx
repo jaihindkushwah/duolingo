@@ -1,5 +1,6 @@
 import React from "react";
 import { StyleSheet, View } from "react-native";
+import Svg, { Path } from "react-native-svg";
 
 interface IconProps {
   color?: string;
@@ -27,11 +28,11 @@ export function CompletedCheckCircle({ size = 26 }: { size?: number }) {
         style={{
           width: size * 0.28,
           height: size * 0.48,
-          borderBottomWidth: 2.4,
-          borderRightWidth: 2.4,
+          borderBottomWidth: 2.6,
+          borderRightWidth: 2.6,
           borderColor: "#FFFFFF",
           transform: [{ rotate: "45deg" }],
-          marginBottom: 2,
+          marginTop: -2,
         }}
       />
     </View>
@@ -41,15 +42,16 @@ export function CompletedCheckCircle({ size = 26 }: { size?: number }) {
 /**
  * Clean outline lock icon for future/locked lessons.
  * Shackle on top with rounded arched top, rectangular body with keyhole.
+ * Matches 06-lesson-screen.png: slate grey outline #64748B.
  */
 export function LessonLockIcon({
-  color = "#6366F1",
+  color = "#64748B",
   size = 22,
 }: IconProps) {
-  const bodyWidth = size * 0.8;
-  const bodyHeight = size * 0.6;
-  const shackleWidth = size * 0.52;
-  const shackleHeight = size * 0.44;
+  const bodyWidth = size * 0.78;
+  const bodyHeight = size * 0.58;
+  const shackleWidth = size * 0.5;
+  const shackleHeight = size * 0.42;
 
   return (
     <View style={[styles.center, { width: size, height: size }]}>
@@ -129,64 +131,48 @@ export function ChevronLeftIcon({
 
 /**
  * Top right bookmark ribbon icon with orange top accent and notched tail.
+ * Matches 06-lesson-screen.png pixel-perfect design with crisp SVG rendering.
  */
-export function BookmarkRibbonBadge({ size = 26 }: { size?: number }) {
-  const width = size * 0.82;
-  const height = size;
+export function BookmarkRibbonBadge({
+  size = 28,
+  active = false,
+}: {
+  size?: number;
+  active?: boolean;
+}) {
+  const width = size * 0.75;
+  const height = size * 1.08;
+  const strokeColor = "#0D132B";
+  const bodyBg = active ? "#FFEDD5" : "#FFFFFF";
 
   return (
-    <View
-      style={{
-        width,
-        height,
-        position: "relative",
-      }}
-    >
-      {/* Top orange crown */}
-      <View
-        style={{
-          width: "100%",
-          height: height * 0.32,
-          backgroundColor: "#FF8A00",
-          borderTopLeftRadius: 4,
-          borderTopRightRadius: 4,
-          borderWidth: 1.6,
-          borderColor: "#0D132B",
-          borderBottomWidth: 0,
-        }}
-      />
-      {/* Main ribbon body */}
-      <View
-        style={{
-          width: "100%",
-          height: height * 0.68,
-          backgroundColor: "#FFFFFF",
-          borderWidth: 1.6,
-          borderColor: "#0D132B",
-          borderTopWidth: 0,
-          borderBottomLeftRadius: 2,
-          borderBottomRightRadius: 2,
-          position: "relative",
-          alignItems: "center",
-        }}
-      >
-        {/* V-notch cutout at bottom */}
-        <View
-          style={{
-            position: "absolute",
-            bottom: -1,
-            width: 0,
-            height: 0,
-            borderLeftWidth: width * 0.4,
-            borderRightWidth: width * 0.4,
-            borderBottomWidth: height * 0.24,
-            borderLeftColor: "transparent",
-            borderRightColor: "transparent",
-            borderBottomColor: "#FFFFFF",
-            transform: [{ rotate: "180deg" }],
-          }}
+    <View style={[styles.center, { width, height }]}>
+      <Svg width={width} height={height} viewBox="0 0 24 32" fill="none">
+        {/* Main Ribbon Body with notched tail */}
+        <Path
+          d="M2 10 V29 L12 21.5 L22 29 V10 Z"
+          fill={bodyBg}
+          stroke={strokeColor}
+          strokeWidth="2.2"
+          strokeLinejoin="round"
+          strokeLinecap="round"
         />
-      </View>
+
+        {/* Top Orange Header Band */}
+        <Path
+          d="M2 3 C2 2 3 1 4.5 1 H19.5 C21 1 22 2 22 3 V10 H2 Z"
+          fill="#FF8A00"
+          stroke={strokeColor}
+          strokeWidth="2.2"
+          strokeLinejoin="round"
+        />
+
+        {/* Decorative inner chevron notch cutout */}
+        <Path
+          d="M7 10 L12 5.5 L17 10 Z"
+          fill={bodyBg}
+        />
+      </Svg>
     </View>
   );
 }

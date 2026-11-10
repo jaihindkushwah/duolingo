@@ -58,7 +58,7 @@ export const UNITS: Unit[] = [
   {
     id: "fr-unit-1",
     languageId: "fr",
-    unitNumber: 1,
+    unitNumber: 3,
     title: "At the Café",
     description: "Learn essential Parisian greetings, café etiquette, and everyday city conversations.",
     themeColor: "#1CB0F6",
@@ -83,8 +83,13 @@ export const UNITS: Unit[] = [
     icon: "utensils",
     lessonIds: [
       "fr-unit-2-lesson-1",
+      "fr-unit-2-lesson-2",
+      "fr-unit-2-lesson-3",
+      "fr-unit-2-lesson-4",
+      "fr-unit-2-lesson-5",
+      "fr-unit-2-lesson-6",
     ],
-    totalXp: 25,
+    totalXp: 120,
   },
 
   // =========================================================================
@@ -93,7 +98,7 @@ export const UNITS: Unit[] = [
   {
     id: "de-unit-1",
     languageId: "de",
-    unitNumber: 1,
+    unitNumber: 3,
     title: "At the Café",
     description: "Discover simple greetings, café ordering, and essential German daily conversations.",
     themeColor: "#58CC02",
@@ -115,7 +120,7 @@ export const UNITS: Unit[] = [
   {
     id: "ja-unit-1",
     languageId: "ja",
-    unitNumber: 1,
+    unitNumber: 3,
     title: "At the Café",
     description: "Say hello, order drinks at a kissaten, navigate Tokyo, and learn courteous Japanese.",
     themeColor: "#FF4B4B",
@@ -137,7 +142,7 @@ export const UNITS: Unit[] = [
   {
     id: "ko-unit-1",
     languageId: "ko",
-    unitNumber: 1,
+    unitNumber: 3,
     title: "At the Café",
     description: "Master Hangul greetings, order iced Americano at a Seoul café, and explore daily life.",
     themeColor: "#FF4B4B",
@@ -159,7 +164,7 @@ export const UNITS: Unit[] = [
   {
     id: "zh-unit-1",
     languageId: "zh",
-    unitNumber: 1,
+    unitNumber: 3,
     title: "At the Café",
     description: "Learn practical Mandarin greetings, order tea & coffee, and chat about everyday topics.",
     themeColor: "#FF9600",
@@ -181,7 +186,7 @@ export const UNITS: Unit[] = [
   {
     id: "it-unit-1",
     languageId: "it",
-    unitNumber: 1,
+    unitNumber: 3,
     title: "At the Café",
     description: "Master Italian greetings, authentic espresso ordering, and expressive daily conversation.",
     themeColor: "#CE82FF",

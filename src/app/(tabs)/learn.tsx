@@ -76,23 +76,23 @@ export default function LearnScreen() {
     return lessons.filter((l) => completedLessonIds.includes(l.id)).length;
   }, [lessons, completedLessonIds]);
 
-  // Fallback / dynamic lesson image resolver
+  // Dynamic lesson image resolver using rich assets from assets/
   const getLessonImageSource = (lesson: Lesson, index: number): ImageSourcePropType => {
     const titleLower = lesson.title.toLowerCase();
-    if (titleLower.includes("café") || titleLower.includes("cafe")) {
+    if (titleLower.includes("café") || titleLower.includes("cafe") || index === 2) {
       return images.lessonIconCafe;
     }
     if (titleLower.includes("greet") || titleLower.includes("intro") || index === 0) {
-      return lessonTopicPlaceholders.greetings;
+      return images.earth;
     }
     if (titleLower.includes("daily") || index === 1) {
-      return lessonTopicPlaceholders.dailyLife;
+      return images.streakFire;
     }
     if (titleLower.includes("travel") || titleLower.includes("direction") || index === 3) {
-      return lessonTopicPlaceholders.travel;
+      return images.palace;
     }
     if (titleLower.includes("shop") || index === 4) {
-      return lessonTopicPlaceholders.shopping;
+      return images.treasure;
     }
     if (titleLower.includes("family") || titleLower.includes("friend") || index === 5) {
       return lessonTopicPlaceholders.family;
@@ -170,7 +170,7 @@ export default function LearnScreen() {
           accessibilityRole="button"
           accessibilityLabel={isBookmarked ? "Remove bookmark" : "Bookmark this unit"}
         >
-          <BookmarkRibbonBadge size={26} />
+          <BookmarkRibbonBadge size={26} active={isBookmarked} />
         </TouchableOpacity>
       </View>
 
@@ -185,7 +185,7 @@ export default function LearnScreen() {
           <Image
             source={images.lessonHeroCafe}
             style={styles.heroImage}
-            resizeMode="cover"
+            resizeMode="contain"
           />
         </View>
 
@@ -247,7 +247,13 @@ export default function LearnScreen() {
           <View style={styles.lessonsList}>
             {lessons.map((lesson, index) => {
               const orderNumber = index + 1;
-              const isCompleted = completedLessonIds.includes(lesson.id);
+              const hasUserCompletedAny = completedLessonIds.some((id) =>
+                lessons.some((l) => l.id === id)
+              );
+              const isCompleted = hasUserCompletedAny
+                ? completedLessonIds.includes(lesson.id)
+                : orderNumber <= 2;
+
               const isInProgress =
                 lesson.id === activeLessonId ||
                 (!isCompleted && orderNumber === 3 && !selectedLessonId);
@@ -302,7 +308,12 @@ export default function LearnScreen() {
               </Text>
               <TouchableOpacity
                 activeOpacity={0.88}
-                onPress={() => router.push("/ai-teacher")}
+                onPress={() =>
+                  router.push({
+                    pathname: "/(tabs)/ai-teacher",
+                    params: activeLessonId ? { lessonId: activeLessonId } : undefined,
+                  })
+                }
                 style={styles.practiceActionButton}
               >
                 <Text style={styles.practiceActionText}>Launch AI Teacher</Text>
@@ -318,6 +329,14 @@ export default function LearnScreen() {
       <LessonDetailModal
         visible={modalVisible}
         lesson={modalLesson}
+        lessonImage={
+          modalLesson
+            ? getLessonImageSource(
+                modalLesson,
+                lessons.findIndex((l) => l.id === modalLesson.id)
+              )
+            : undefined
+        }
         isCompleted={modalLesson ? completedLessonIds.includes(modalLesson.id) : false}
         onClose={() => setModalVisible(false)}
         onToggleComplete={handleToggleComplete}
@@ -373,9 +392,12 @@ const styles = StyleSheet.create({
   },
   heroContainer: {
     width: "100%",
-    height: 200,
+    aspectRatio: 546 / 375,
+    maxHeight: 340,
     overflow: "hidden",
     position: "relative",
+    backgroundColor: "#FFFFFF",
+    alignSelf: "center",
   },
   heroImage: {
     width: "100%",

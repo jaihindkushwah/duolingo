@@ -1,5 +1,7 @@
 import React from "react";
 import {
+  Image,
+  ImageSourcePropType,
   Modal,
   ScrollView,
   StyleSheet,
@@ -14,6 +16,7 @@ import { CompletedCheckCircle } from "@/components/lesson-icons";
 interface LessonDetailModalProps {
   visible: boolean;
   lesson: Lesson | null;
+  lessonImage?: ImageSourcePropType;
   isCompleted: boolean;
   onClose: () => void;
   onToggleComplete: (lessonId: string) => void;
@@ -22,6 +25,7 @@ interface LessonDetailModalProps {
 export function LessonDetailModal({
   visible,
   lesson,
+  lessonImage,
   isCompleted,
   onClose,
   onToggleComplete,
@@ -32,12 +36,10 @@ export function LessonDetailModal({
 
   const handleStartLesson = () => {
     onClose();
-    if (lesson.type === "audio_tutor" || lesson.aiTeacherPrompt) {
-      router.push("/ai-teacher");
-    } else {
-      // Mark active and navigate or stay
-      router.push("/ai-teacher");
-    }
+    router.push({
+      pathname: "/(tabs)/ai-teacher",
+      params: { lessonId: lesson.id },
+    });
   };
 
   return (
@@ -51,6 +53,15 @@ export function LessonDetailModal({
         <View style={styles.modalContent}>
           {/* Header */}
           <View className="flex-row items-center justify-between pb-3 border-b border-gray-100">
+            {lessonImage && (
+              <View style={styles.headerImageContainer}>
+                <Image
+                  source={lessonImage}
+                  style={styles.headerThumbnail}
+                  resizeMode="contain"
+                />
+              </View>
+            )}
             <View className="flex-1 pr-2">
               <Text className="font-poppins-bold text-[18px] text-text-primary">
                 {lesson.title}
@@ -182,6 +193,21 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.15,
     shadowRadius: 16,
     elevation: 8,
+  },
+  headerImageContainer: {
+    width: 44,
+    height: 44,
+    borderRadius: 12,
+    backgroundColor: "#FAF9FF",
+    borderWidth: 1,
+    borderColor: "#EEF0F8",
+    alignItems: "center",
+    justifyContent: "center",
+    marginRight: 12,
+  },
+  headerThumbnail: {
+    width: 38,
+    height: 38,
   },
   closeButton: {
     width: 32,
