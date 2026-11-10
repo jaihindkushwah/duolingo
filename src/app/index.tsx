@@ -14,12 +14,15 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { Redirect, useRouter } from "expo-router";
 import { useAuth, useClerk, useUser } from "@clerk/expo";
 import { images } from "@/constants/images";
+import { useLanguageStore } from "@/store/language-store";
+import { FlagIcon } from "@/components/flag-icon";
 
 export default function Index() {
   const router = useRouter();
   const { isLoaded, isSignedIn } = useAuth();
   const { user } = useUser();
   const { signOut } = useClerk();
+  const { selectedLanguage } = useLanguageStore();
   const [isSigningOut, setIsSigningOut] = useState(false);
 
   if (!isLoaded) {
@@ -84,7 +87,7 @@ export default function Index() {
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
       >
-        {/* TOP BRAND & STREAK HEADER */}
+        {/* TOP BRAND, LANGUAGE & STREAK HEADER */}
         <View style={styles.headerRow}>
           <View style={styles.brandGroup}>
             <Image
@@ -95,14 +98,33 @@ export default function Index() {
             <Text style={styles.brandTitle}>muolingo</Text>
           </View>
 
-          {/* STREAK BADGE */}
-          <View style={styles.streakBadge}>
-            <Image
-              source={images.streakFire}
-              style={styles.streakIcon}
-              resizeMode="contain"
-            />
-            <Text style={styles.streakText}>1 DAY</Text>
+          {/* HEADER ACTIONS: LANGUAGE SELECTOR & STREAK BADGE */}
+          <View style={styles.headerActions}>
+            <TouchableOpacity
+              activeOpacity={0.8}
+              onPress={() => router.push("/language-select")}
+              style={styles.languagePill}
+              accessibilityRole="button"
+              accessibilityLabel={`Current language: ${selectedLanguage.name}. Tap to change.`}
+            >
+              <FlagIcon
+                code={selectedLanguage.code}
+                size={22}
+                flagEmoji={selectedLanguage.flagEmoji}
+              />
+              <Text style={styles.languagePillText}>{selectedLanguage.name}</Text>
+              <View style={styles.dropdownChevron} />
+            </TouchableOpacity>
+
+            {/* STREAK BADGE */}
+            <View style={styles.streakBadge}>
+              <Image
+                source={images.streakFire}
+                style={styles.streakIcon}
+                resizeMode="contain"
+              />
+              <Text style={styles.streakText}>1 DAY</Text>
+            </View>
           </View>
         </View>
 
@@ -156,6 +178,37 @@ export default function Index() {
           </View>
         </View>
 
+        {/* CURRENT LANGUAGE SELECTION CARD / LINK */}
+        <TouchableOpacity
+          activeOpacity={0.88}
+          onPress={() => router.push("/language-select")}
+          style={styles.languageCard}
+          accessibilityRole="button"
+          accessibilityLabel={`Currently learning ${selectedLanguage.name}. Tap to change language.`}
+        >
+          <View style={styles.languageCardLeft}>
+            <FlagIcon
+              code={selectedLanguage.code}
+              size={42}
+              flagEmoji={selectedLanguage.flagEmoji}
+            />
+            <View style={styles.languageCardTextCol}>
+              <Text style={styles.languageCardLabel}>Learning Language</Text>
+              <Text style={styles.languageCardName}>
+                {selectedLanguage.name}{" "}
+                <Text style={styles.languageCardNative}>
+                  ({selectedLanguage.nativeName})
+                </Text>
+              </Text>
+            </View>
+          </View>
+
+          <View style={styles.languageCardAction}>
+            <Text style={styles.languageCardActionText}>Change</Text>
+            <View style={styles.languageCardChevron} />
+          </View>
+        </TouchableOpacity>
+
         {/* HERO LEARNING & ACTIONS CARD */}
         <View style={styles.heroCard}>
           {/* MASCOT */}
@@ -174,13 +227,10 @@ export default function Index() {
           {/* PRIMARY ACTION WITH DEFINED MARGIN */}
           <TouchableOpacity
             activeOpacity={0.88}
-            onPress={() => {
-              Alert.alert(
-                "Coming Soon",
-                "Lesson modules are coming in the next feature update!"
-              );
-            }}
+            onPress={() => router.push("/language-select")}
             style={styles.primaryBtn}
+            accessibilityRole="button"
+            accessibilityLabel="Start Learning - Choose a language"
           >
             <Text style={styles.primaryBtnText}>Start Learning</Text>
           </TouchableOpacity>
@@ -238,6 +288,43 @@ const styles = StyleSheet.create({
     fontFamily: "Poppins-Bold",
     fontSize: 24,
     color: "#0D132B",
+  },
+  headerActions: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+  },
+  languagePill: {
+    flexDirection: "row",
+    alignItems: "center",
+    borderRadius: 9999,
+    borderWidth: 1,
+    borderColor: "#E5E7EB",
+    backgroundColor: "#FFFFFF",
+    paddingLeft: 4,
+    paddingRight: 10,
+    paddingVertical: 4,
+    shadowColor: "#0D132B",
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.04,
+    shadowRadius: 4,
+    elevation: 1,
+  },
+  languagePillText: {
+    marginLeft: 6,
+    fontFamily: "Poppins-SemiBold",
+    fontSize: 12,
+    color: "#0D132B",
+  },
+  dropdownChevron: {
+    width: 6,
+    height: 6,
+    borderBottomWidth: 1.8,
+    borderRightWidth: 1.8,
+    borderColor: "#6B7280",
+    transform: [{ rotate: "45deg" }],
+    marginLeft: 6,
+    marginBottom: 2,
   },
   streakBadge: {
     flexDirection: "row",
@@ -361,6 +448,72 @@ const styles = StyleSheet.create({
     fontFamily: "Poppins-SemiBold",
     fontSize: 11,
     color: "#6C4EF5",
+  },
+  languageCard: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    backgroundColor: "#FFFFFF",
+    borderRadius: 20,
+    borderWidth: 1.2,
+    borderColor: "#E5E7EB",
+    paddingHorizontal: 16,
+    paddingVertical: 14,
+    marginBottom: 20,
+    shadowColor: "#0D132B",
+    shadowOffset: { width: 0, height: 3 },
+    shadowOpacity: 0.04,
+    shadowRadius: 8,
+    elevation: 2,
+  },
+  languageCardLeft: {
+    flexDirection: "row",
+    alignItems: "center",
+    flex: 1,
+  },
+  languageCardTextCol: {
+    marginLeft: 14,
+    flex: 1,
+  },
+  languageCardLabel: {
+    fontFamily: "Poppins-Medium",
+    fontSize: 12,
+    lineHeight: 16,
+    color: "#6B7280",
+    marginBottom: 2,
+  },
+  languageCardName: {
+    fontFamily: "Poppins-Bold",
+    fontSize: 16,
+    lineHeight: 22,
+    color: "#0D132B",
+  },
+  languageCardNative: {
+    fontFamily: "Poppins-Regular",
+    fontSize: 14,
+    color: "#6B7280",
+  },
+  languageCardAction: {
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: "rgba(108, 78, 245, 0.08)",
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 9999,
+  },
+  languageCardActionText: {
+    fontFamily: "Poppins-SemiBold",
+    fontSize: 12,
+    color: "#6C4EF5",
+    marginRight: 4,
+  },
+  languageCardChevron: {
+    width: 6,
+    height: 6,
+    borderTopWidth: 1.8,
+    borderRightWidth: 1.8,
+    borderColor: "#6C4EF5",
+    transform: [{ rotate: "45deg" }],
   },
   heroCard: {
     backgroundColor: "#FFFFFF",

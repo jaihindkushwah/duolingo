@@ -274,7 +274,7 @@ export default function SignUpScreen() {
           </View>
 
           {/* EMAIL INPUT CARD */}
-          <View className="mb-3 rounded-2xl border border-border bg-white px-4 py-2.5">
+          <View className="input-card mb-3">
             <Text className="font-poppins-medium text-[12px] text-[#8E95A5]">
               Email
             </Text>
@@ -293,7 +293,7 @@ export default function SignUpScreen() {
           </View>
 
           {/* PASSWORD INPUT CARD */}
-          <View className="mb-5 flex-row items-center justify-between rounded-2xl border border-border bg-white px-4 py-2.5">
+          <View className="input-card mb-5 flex-row items-center justify-between">
             <View className="flex-1 pr-2">
               <Text className="font-poppins-medium text-[12px] text-[#8E95A5]">
                 Password
@@ -482,9 +482,13 @@ const styles = StyleSheet.create({
     position: "absolute",
   },
   textInputStyle: {
+    height: 28,
     paddingVertical: 0,
     marginVertical: 0,
     paddingHorizontal: 0,
+    borderWidth: 0,
+    // @ts-ignore - web outline reset
+    outlineStyle: "none",
   },
   buttonShadow: {
     shadowColor: "#6C4EF5",
