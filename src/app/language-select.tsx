@@ -20,6 +20,7 @@ import { SUPPORTED_LANGUAGES } from "@/data/language";
 import { useLanguageStore } from "@/store/language-store";
 import { FlagIcon } from "@/components/flag-icon";
 import { Language } from "@/types/learning";
+import { posthog } from "@/lib/posthog";
 
 function ChevronLeft() {
   return <View style={styles.backChevron} />;
@@ -83,6 +84,7 @@ export default function LanguageSelectScreen() {
   const handleConfirmLanguage = () => {
     if (!activeId) return;
     setSelectedLanguage(activeId);
+    posthog?.capture("language_selected", { language_id: activeId });
     router.replace("/");
   };
 

@@ -3,6 +3,8 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { Redirect, useRouter } from "expo-router";
 import { useAuth } from "@clerk/expo";
 import { images } from "@/constants/images";
+import { posthog } from "@/lib/posthog";
+import { posthogLog } from "@/lib/posthog-logger";
 
 export default function OnboardingScreen() {
   const router = useRouter();
@@ -17,6 +19,8 @@ export default function OnboardingScreen() {
   }
 
   const handleGetStarted = () => {
+    posthog?.capture("onboarding_started");
+    posthogLog.onboardingStarted();
     router.push("/sign-up");
   };
 

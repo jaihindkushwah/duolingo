@@ -17,6 +17,7 @@ import { useSignIn, useSSO } from "@clerk/expo";
 import { images } from "@/constants/images";
 import { VerificationModal } from "@/components/verification-modal";
 import { getClerkErrorMessage } from "@/lib/clerk";
+import { posthog } from "@/lib/posthog";
 
 function Sparkle({
   color,
@@ -113,6 +114,7 @@ export default function SignInScreen() {
 
     if (signIn.status === "complete") {
       await signIn.finalize();
+      posthog?.capture("sign_in_completed", { sign_in_method: "email_code" });
       return { success: true };
     }
 
@@ -146,6 +148,7 @@ export default function SignInScreen() {
 
         if (createdSessionId && setActive) {
           await setActive({ session: createdSessionId });
+          posthog?.capture("sign_in_completed", { sign_in_method: "google" });
           router.replace("/");
         }
       } catch (err: any) {
@@ -163,6 +166,7 @@ export default function SignInScreen() {
 
         if (createdSessionId && setActive) {
           await setActive({ session: createdSessionId });
+          posthog?.capture("sign_in_completed", { sign_in_method: "facebook" });
           router.replace("/");
         }
       } catch (err: any) {
@@ -183,6 +187,7 @@ export default function SignInScreen() {
 
         if (createdSessionId && setActive) {
           await setActive({ session: createdSessionId });
+          posthog?.capture("sign_in_completed", { sign_in_method: "apple" });
           router.replace("/");
         }
       } catch (err: any) {

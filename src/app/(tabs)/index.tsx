@@ -15,6 +15,8 @@ import { images } from "@/constants/images";
 import { useLanguageStore } from "@/store/language-store";
 import { useLearningStore, TodayPlanItem } from "@/store/learning-store";
 import { FlagIcon } from "@/components/flag-icon";
+import { posthog } from "@/lib/posthog";
+import { posthogLog } from "@/lib/posthog-logger";
 import {
   NotificationBellIcon,
   PlanBookIcon,
@@ -67,17 +69,52 @@ export default function HomeScreen() {
   );
 
   const handleContinueLearning = () => {
+    const learningContext = {
+      entry_point: "continue_learning",
+      language_id: selectedLanguage?.id ?? "es",
+      unit_number: currentUnitNumber,
+      level: currentLevel,
+    };
+    posthog?.capture("learning_started", learningContext);
+    posthogLog.learningStarted({
+      entryPoint: learningContext.entry_point,
+      languageId: learningContext.language_id,
+      unitNumber: learningContext.unit_number,
+      level: learningContext.level,
+    });
     router.push("/learn");
   };
 
   const handleOpenVideoCall = () => {
+    posthog?.capture("ai_teacher_started", {
+      entry_point: "home_video_call",
+    });
     router.push("/ai-teacher");
   };
 
   const handlePlanItemPress = (item: TodayPlanItem) => {
     if (item.route) {
+      posthog?.capture("daily_plan_item_opened", {
+        plan_item_id: item.id,
+        plan_item_type: item.type,
+      });
       router.push(item.route as any);
     }
+  };
+
+  const handlePlanItemToggle = (item: TodayPlanItem) => {
+    const completed = !item.completed;
+    togglePlanItem(item.id);
+    posthog?.capture("daily_plan_item_toggled", {
+      plan_item_id: item.id,
+      plan_item_type: item.type,
+      completed,
+    });
+    posthogLog.dailyPlanItemToggled({
+      planItemId: item.id,
+      planItemType: item.type,
+      completed,
+    });
   };
 
   return (
@@ -294,7 +331,7 @@ export default function HomeScreen() {
                   {/* Right: Checkmark / Status Toggle */}
                   <TouchableOpacity
                     activeOpacity={0.75}
-                    onPress={() => togglePlanItem(item.id)}
+                    onPress={() => handlePlanItemToggle(item)}
                     hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
                     accessibilityRole="checkbox"
                     accessibilityState={{ checked: isCompleted }}

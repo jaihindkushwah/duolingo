@@ -13,17 +13,23 @@ interface IconProps {
 export function NotificationBellIcon({
   color = "#0D132B",
   size = 24,
-}: IconProps) {
+  hasUnread = false,
+}: IconProps & { hasUnread?: boolean }) {
   return (
-    <View style={[styles.center, { width: size, height: size }]}>
+    <View
+      style={[
+        styles.center,
+        { width: size, height: size, position: "relative" },
+      ]}
+    >
       {/* Top hanger loop */}
       <View
         style={{
           width: 5,
-          height: 3,
+          height: 3.5,
           borderTopLeftRadius: 3,
           borderTopRightRadius: 3,
-          borderWidth: 1.6,
+          borderWidth: 1.8,
           borderBottomWidth: 0,
           borderColor: color,
           marginBottom: -1,
@@ -33,14 +39,14 @@ export function NotificationBellIcon({
       <View
         style={{
           width: 17,
-          height: 14,
-          borderWidth: 2,
+          height: 13,
+          borderWidth: 1.9,
           borderBottomWidth: 0,
           borderColor: color,
-          borderTopLeftRadius: 8,
-          borderTopRightRadius: 8,
-          borderBottomLeftRadius: 2,
-          borderBottomRightRadius: 2,
+          borderTopLeftRadius: 8.5,
+          borderTopRightRadius: 8.5,
+          borderBottomLeftRadius: 3,
+          borderBottomRightRadius: 3,
         }}
       />
       {/* Rim line */}
@@ -55,14 +61,28 @@ export function NotificationBellIcon({
       {/* Clapper */}
       <View
         style={{
-          width: 4,
+          width: 4.5,
           height: 2.5,
           backgroundColor: color,
-          borderBottomLeftRadius: 2,
-          borderBottomRightRadius: 2,
+          borderBottomLeftRadius: 2.25,
+          borderBottomRightRadius: 2.25,
           marginTop: 0.5,
         }}
       />
+      {/* Optional unread notification dot */}
+      {hasUnread && (
+        <View
+          style={{
+            position: "absolute",
+            top: 2,
+            right: 2,
+            width: 6,
+            height: 6,
+            borderRadius: 3,
+            backgroundColor: "#FF4D4F",
+          }}
+        />
+      )}
     </View>
   );
 }
@@ -77,27 +97,27 @@ export function PlanBookIcon({ color = "#FFFFFF", size = 22 }: IconProps) {
         {/* Left page */}
         <View
           style={{
-            width: 9,
-            height: 13,
+            width: 9.5,
+            height: 14,
             backgroundColor: color,
-            borderTopLeftRadius: 3,
-            borderBottomLeftRadius: 3,
+            borderTopLeftRadius: 3.5,
+            borderBottomLeftRadius: 3.5,
             borderTopRightRadius: 1,
             borderBottomRightRadius: 1,
-            marginRight: 1.5,
+            marginRight: 1,
           }}
         />
         {/* Right page */}
         <View
           style={{
-            width: 9,
-            height: 13,
+            width: 9.5,
+            height: 14,
             backgroundColor: color,
-            borderTopRightRadius: 3,
-            borderBottomRightRadius: 3,
+            borderTopRightRadius: 3.5,
+            borderBottomRightRadius: 3.5,
             borderTopLeftRadius: 1,
             borderBottomLeftRadius: 1,
-            marginLeft: 1.5,
+            marginLeft: 1,
           }}
         />
       </View>
@@ -118,7 +138,7 @@ export function PlanHeadphonesIcon({
       <View
         style={{
           width: 20,
-          height: 15,
+          height: 14,
           borderTopLeftRadius: 10,
           borderTopRightRadius: 10,
           borderWidth: 2.2,
@@ -126,7 +146,7 @@ export function PlanHeadphonesIcon({
           borderColor: color,
         }}
       />
-      {/* Ear cups */}
+      {/* Ear cushions */}
       <View
         style={{
           flexDirection: "row",
@@ -157,55 +177,96 @@ export function PlanHeadphonesIcon({
 }
 
 /**
- * Vocab Character / Ghost Icon for New Words
+ * Vocab Mascot Character Icon for New Words
+ * Duolingo-style mascot silhouette with cute tufts, eyes, and beak
  */
 export function PlanVocabIcon({
   color = "#FFFFFF",
   cutoutColor = "#F87171",
-  size = 22,
+  size = 24,
 }: IconProps & { cutoutColor?: string }) {
   return (
     <View style={[styles.center, { width: size, height: size }]}>
-      {/* Body with rounded head */}
+      {/* Ears / Feather tufts on top */}
       <View
         style={{
+          flexDirection: "row",
+          justifyContent: "space-between",
           width: 18,
-          height: 16,
+          marginBottom: -3,
+          zIndex: 1,
+        }}
+      >
+        <View
+          style={{
+            width: 4.5,
+            height: 4.5,
+            backgroundColor: color,
+            borderTopLeftRadius: 2.5,
+            borderTopRightRadius: 2.5,
+            transform: [{ rotate: "-15deg" }],
+          }}
+        />
+        <View
+          style={{
+            width: 4.5,
+            height: 4.5,
+            backgroundColor: color,
+            borderTopLeftRadius: 2.5,
+            borderTopRightRadius: 2.5,
+            transform: [{ rotate: "15deg" }],
+          }}
+        />
+      </View>
+
+      {/* Main Face / Body */}
+      <View
+        style={{
+          width: 19,
+          height: 15,
           backgroundColor: color,
-          borderTopLeftRadius: 9,
-          borderTopRightRadius: 9,
-          borderBottomLeftRadius: 3,
-          borderBottomRightRadius: 3,
+          borderRadius: 7,
           alignItems: "center",
           justifyContent: "center",
         }}
       >
-        {/* Eyes */}
+        {/* Eyes Row */}
         <View
           style={{
             flexDirection: "row",
             justifyContent: "space-between",
-            width: 10,
-            marginTop: 1,
+            width: 10.5,
+            marginTop: 0.5,
           }}
         >
           <View
             style={{
-              width: 2.5,
-              height: 2.5,
-              borderRadius: 1.25,
+              width: 2.6,
+              height: 2.6,
+              borderRadius: 1.3,
               backgroundColor: cutoutColor,
             }}
           />
           <View
             style={{
-              width: 2.5,
-              height: 2.5,
-              borderRadius: 1.25,
+              width: 2.6,
+              height: 2.6,
+              borderRadius: 1.3,
               backgroundColor: cutoutColor,
             }}
           />
         </View>
+
+        {/* Beak / Mouth */}
+        <View
+          style={{
+            width: 3.2,
+            height: 1.6,
+            backgroundColor: cutoutColor,
+            borderRadius: 0.8,
+            marginTop: 1.5,
+          }}
+        />
       </View>
     </View>
   );
@@ -233,16 +294,15 @@ export function PlanCheckmarkIcon({
         },
       ]}
     >
-      {/* Vector checkmark */}
       <View
         style={{
-          width: 12,
-          height: 7,
-          borderLeftWidth: 2.2,
+          width: 6,
+          height: 10,
           borderBottomWidth: 2.2,
+          borderRightWidth: 2.2,
           borderColor: "#FFFFFF",
-          transform: [{ rotate: "-45deg" }],
-          marginTop: -2,
+          transform: [{ rotate: "45deg" }],
+          marginBottom: 2,
         }}
       />
     </View>
@@ -282,26 +342,25 @@ export function VideoCallIcon({ color = "#FFFFFF", size = 24 }: IconProps) {
         {/* Main camera body */}
         <View
           style={{
-            width: 16,
-            height: 12,
-            borderRadius: 3.5,
+            width: 15,
+            height: 11,
+            borderRadius: 3,
             backgroundColor: color,
           }}
         />
-        {/* Lens triangle/trapezoid */}
+        {/* Video lens with authentic trapezoid flare */}
         <View
           style={{
             width: 0,
-            height: 0,
-            borderTopWidth: 4.5,
-            borderBottomWidth: 4.5,
-            borderRightWidth: 6,
+            height: 5,
+            borderTopWidth: 2.5,
+            borderBottomWidth: 2.5,
+            borderRightWidth: 5.5,
             borderLeftWidth: 0,
             borderTopColor: "transparent",
             borderBottomColor: "transparent",
             borderRightColor: color,
             borderLeftColor: "transparent",
-            transform: [{ rotate: "180deg" }],
             marginLeft: 1.5,
           }}
         />
