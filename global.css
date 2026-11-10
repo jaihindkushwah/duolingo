@@ -3,3 +3,231 @@
 @import "tailwindcss/utilities.css";
 
 @import "nativewind/theme";
+
+@theme {
+  /* ==========================================================================
+     BRAND / PRIMARY COLORS
+     ========================================================================== */
+  --color-lingua-purple: #6C4EF5;
+  --color-lingua-deep-purple: #5B3BF6;
+  --color-lingua-blue: #4D8BFF;
+  --color-lingua-green: #21C16B;
+
+  /* ==========================================================================
+     SEMANTIC COLORS
+     ========================================================================== */
+  --color-success: #21C16B;
+  --color-warning: #FFC800;
+  --color-streak: #FF8A00;
+  --color-error: #FF4D4F;
+  --color-info: #4D8BFF;
+
+  /* ==========================================================================
+     NEUTRALS
+     ========================================================================== */
+  --color-text-primary: #0D132B;
+  --color-text-secondary: #6B7280;
+  --color-border: #E5E7EB;
+  --color-surface: #F6F7FB;
+  --color-background: #FFFFFF;
+
+  /* ==========================================================================
+     FONT FAMILIES (Poppins)
+     ========================================================================== */
+  --font-poppins: Poppins-Regular, sans-serif;
+  --font-poppins-regular: Poppins-Regular, sans-serif;
+  --font-poppins-medium: Poppins-Medium, sans-serif;
+  --font-poppins-semibold: Poppins-SemiBold, sans-serif;
+  --font-poppins-bold: Poppins-Bold, sans-serif;
+
+  /* ==========================================================================
+     TYPOGRAPHY SCALE TOKENS
+     ========================================================================== */
+  --text-h1: 32px;
+  --text-h1--line-height: 38.4px;
+  --text-h2: 24px;
+  --text-h2--line-height: 31.2px;
+  --text-h3: 20px;
+  --text-h3--line-height: 26px;
+  --text-h4: 16px;
+  --text-h4--line-height: 22.4px;
+  --text-body-lg: 16px;
+  --text-body-lg--line-height: 25.6px;
+  --text-body-md: 14px;
+  --text-body-md--line-height: 22.4px;
+  --text-body-sm: 13px;
+  --text-body-sm--line-height: 20.8px;
+  --text-caption: 11px;
+  --text-caption--line-height: 15.4px;
+}
+
+/* ==========================================================================
+   TYPOGRAPHY UTILITIES (SIMPLIFIED NAMING: h1, h2, h3, h4, etc.)
+   ========================================================================== */
+@utility h1 {
+  font-family: Poppins-Bold;
+  font-size: 32px;
+  line-height: 38.4px;
+  color: #0D132B;
+}
+
+@utility h2 {
+  font-family: Poppins-SemiBold;
+  font-size: 24px;
+  line-height: 31.2px;
+  color: #0D132B;
+}
+
+@utility h3 {
+  font-family: Poppins-SemiBold;
+  font-size: 20px;
+  line-height: 26px;
+  color: #0D132B;
+}
+
+@utility h4 {
+  font-family: Poppins-Medium;
+  font-size: 16px;
+  line-height: 22.4px;
+  color: #0D132B;
+}
+
+@utility body-large {
+  font-family: Poppins-Regular;
+  font-size: 16px;
+  line-height: 25.6px;
+  color: #0D132B;
+}
+
+@utility body-lg {
+  font-family: Poppins-Regular;
+  font-size: 16px;
+  line-height: 25.6px;
+  color: #0D132B;
+}
+
+@utility body-medium {
+  font-family: Poppins-Regular;
+  font-size: 14px;
+  line-height: 22.4px;
+  color: #0D132B;
+}
+
+@utility body-md {
+  font-family: Poppins-Regular;
+  font-size: 14px;
+  line-height: 22.4px;
+  color: #0D132B;
+}
+
+@utility body-small {
+  font-family: Poppins-Regular;
+  font-size: 13px;
+  line-height: 20.8px;
+  color: #6B7280;
+}
+
+@utility body-sm {
+  font-family: Poppins-Regular;
+  font-size: 13px;
+  line-height: 20.8px;
+  color: #6B7280;
+}
+
+@utility caption {
+  font-family: Poppins-Regular;
+  font-size: 11px;
+  line-height: 15.4px;
+  color: #6B7280;
+}
+
+/* Backwards-compatible aliases */
+@utility text-h1 {
+  font-family: Poppins-Bold;
+  font-size: 32px;
+  line-height: 38.4px;
+  color: #0D132B;
+}
+
+@utility text-h2 {
+  font-family: Poppins-SemiBold;
+  font-size: 24px;
+  line-height: 31.2px;
+  color: #0D132B;
+}
+
+@utility text-h3 {
+  font-family: Poppins-SemiBold;
+  font-size: 20px;
+  line-height: 26px;
+  color: #0D132B;
+}
+
+@utility text-h4 {
+  font-family: Poppins-Medium;
+  font-size: 16px;
+  line-height: 22.4px;
+  color: #0D132B;
+}
+
+@utility text-body-lg {
+  font-family: Poppins-Regular;
+  font-size: 16px;
+  line-height: 25.6px;
+  color: #0D132B;
+}
+
+@utility text-body-md {
+  font-family: Poppins-Regular;
+  font-size: 14px;
+  line-height: 22.4px;
+  color: #0D132B;
+}
+
+@utility text-body-sm {
+  font-family: Poppins-Regular;
+  font-size: 13px;
+  line-height: 20.8px;
+  color: #6B7280;
+}
+
+@utility text-caption {
+  font-family: Poppins-Regular;
+  font-size: 11px;
+  line-height: 15.4px;
+  color: #6B7280;
+}
+
+/* ==========================================================================
+   REUSABLE BEM UTILITIES
+   ========================================================================== */
+@utility card {
+  background-color: #F6F7FB;
+  border-width: 1px;
+  border-color: #E5E7EB;
+  border-radius: 16px;
+  padding: 16px;
+}
+
+@utility card--surface {
+  background-color: #FFFFFF;
+  border-width: 1px;
+  border-color: #E5E7EB;
+  border-radius: 16px;
+  padding: 16px;
+}
+
+@utility badge {
+  padding-horizontal: 10px;
+  padding-vertical: 4px;
+  border-radius: 9999px;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+}
+
+@utility badge--streak {
+  background-color: #FFF3E5;
+  border-width: 1px;
+  border-color: #FF8A00;
+}
