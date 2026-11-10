@@ -7,12 +7,7 @@ export default function OnboardingScreen() {
   const router = useRouter();
 
   const handleGetStarted = () => {
-    // Navigate back to home or to the next flow
-    if (router.canGoBack()) {
-      router.back();
-    } else {
-      router.push("/");
-    }
+    router.push("/sign-up");
   };
 
   return (

@@ -15,29 +15,79 @@ export default function Index() {
           <Text className="font-poppins-bold text-xs uppercase tracking-wider text-lingua-purple">
             Navigation
           </Text>
-          <Link href="/onboarding" asChild>
-            <TouchableOpacity
-              activeOpacity={0.85}
-              className="mt-3 flex-row items-center justify-between rounded-xl bg-lingua-purple px-4 py-3.5 shadow-sm"
-            >
-              <View className="flex-row items-center gap-3">
-                <Image
-                  source={images.mascotLogo}
-                  style={styles.navLogo}
-                  resizeMode="contain"
-                />
-                <View>
-                  <Text className="font-poppins-bold text-[15px] text-white">
-                    Onboarding Screen
-                  </Text>
-                  <Text className="font-poppins text-xs text-white/80">
-                    Open the welcome onboarding experience
-                  </Text>
+          <View className="mt-3 gap-2.5">
+            <Link href="/onboarding" asChild>
+              <TouchableOpacity
+                activeOpacity={0.85}
+                className="flex-row items-center justify-between rounded-xl bg-lingua-purple px-4 py-3.5 shadow-sm"
+              >
+                <View className="flex-row items-center gap-3">
+                  <Image
+                    source={images.mascotLogo}
+                    style={styles.navLogo}
+                    resizeMode="contain"
+                  />
+                  <View>
+                    <Text className="font-poppins-bold text-[15px] text-white">
+                      Onboarding Screen
+                    </Text>
+                    <Text className="font-poppins text-xs text-white/80">
+                      Open the welcome onboarding experience
+                    </Text>
+                  </View>
                 </View>
-              </View>
-              <View style={styles.navChevron} />
-            </TouchableOpacity>
-          </Link>
+                <View style={styles.navChevron} />
+              </TouchableOpacity>
+            </Link>
+
+            <Link href="/sign-up" asChild>
+              <TouchableOpacity
+                activeOpacity={0.85}
+                className="flex-row items-center justify-between rounded-xl border border-lingua-purple/20 bg-lingua-purple/5 px-4 py-3.5"
+              >
+                <View className="flex-row items-center gap-3">
+                  <Image
+                    source={images.mascotAuth}
+                    style={styles.navLogo}
+                    resizeMode="contain"
+                  />
+                  <View>
+                    <Text className="font-poppins-bold text-[15px] text-text-primary">
+                      Sign Up Screen
+                    </Text>
+                    <Text className="font-poppins text-xs text-text-secondary">
+                      Create account with email & social auth
+                    </Text>
+                  </View>
+                </View>
+                <View style={[styles.navChevron, { borderColor: "#6C4EF5" }]} />
+              </TouchableOpacity>
+            </Link>
+
+            <Link href="/sign-in" asChild>
+              <TouchableOpacity
+                activeOpacity={0.85}
+                className="flex-row items-center justify-between rounded-xl border border-lingua-purple/20 bg-lingua-purple/5 px-4 py-3.5"
+              >
+                <View className="flex-row items-center gap-3">
+                  <Image
+                    source={images.mascotAuth}
+                    style={styles.navLogo}
+                    resizeMode="contain"
+                  />
+                  <View>
+                    <Text className="font-poppins-bold text-[15px] text-text-primary">
+                      Sign In Screen
+                    </Text>
+                    <Text className="font-poppins text-xs text-text-secondary">
+                      Sign in with email code & social auth
+                    </Text>
+                  </View>
+                </View>
+                <View style={[styles.navChevron, { borderColor: "#6C4EF5" }]} />
+              </TouchableOpacity>
+            </Link>
+          </View>
         </View>
 
         {/* BRAND SECTION */}

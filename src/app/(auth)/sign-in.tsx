@@ -1,0 +1,313 @@
+import React, { useState } from "react";
+import {
+  Image,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
+} from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { useRouter } from "expo-router";
+import { images } from "@/constants/images";
+import { VerificationModal } from "@/components/verification-modal";
+
+function Sparkle({
+  color,
+  size = 14,
+  style,
+}: {
+  color: string;
+  size?: number;
+  style?: object;
+}) {
+  return (
+    <View style={[styles.sparkleContainer, { width: size, height: size }, style]}>
+      <View
+        style={[
+          styles.sparkleArm,
+          {
+            width: size * 0.36,
+            height: size,
+            borderRadius: size * 0.18,
+            backgroundColor: color,
+          },
+        ]}
+      />
+      <View
+        style={[
+          styles.sparkleArm,
+          {
+            width: size,
+            height: size * 0.36,
+            borderRadius: size * 0.18,
+            backgroundColor: color,
+          },
+        ]}
+      />
+    </View>
+  );
+}
+
+function ChevronBack() {
+  return <View style={styles.backChevron} />;
+}
+
+export default function SignInScreen() {
+  const router = useRouter();
+  const [email, setEmail] = useState("");
+  const [isVerificationVisible, setIsVerificationVisible] = useState(false);
+
+  const handleBack = () => {
+    if (router.canGoBack()) {
+      router.back();
+    } else {
+      router.push("/onboarding");
+    }
+  };
+
+  const handleSignIn = () => {
+    setIsVerificationVisible(true);
+  };
+
+  const handleSocialAuth = (provider: string) => {
+    setIsVerificationVisible(true);
+  };
+
+  return (
+    <SafeAreaView style={styles.safeArea}>
+      <ScrollView
+        contentContainerStyle={styles.scrollContent}
+        keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}
+      >
+        <View>
+          {/* BACK BUTTON */}
+          <TouchableOpacity
+            accessibilityLabel="Go back"
+            accessibilityRole="button"
+            activeOpacity={0.7}
+            onPress={handleBack}
+            hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
+            style={styles.backButton}
+          >
+            <ChevronBack />
+          </TouchableOpacity>
+
+          {/* HEADER TITLE & SUBTITLE */}
+          <View className="mt-3">
+            <Text className="font-poppins-bold text-[30px] leading-[38px] text-text-primary">
+              Welcome back!
+            </Text>
+            <Text className="mt-1 font-poppins text-[15px] leading-[22px] text-text-secondary">
+              Sign in to continue your journey ✨
+            </Text>
+          </View>
+
+          {/* MASCOT ILLUSTRATION WITH SPARKLES */}
+          <View style={styles.mascotSection}>
+            <Sparkle
+              color="#F59E0B"
+              size={14}
+              style={{ position: "absolute", left: 34, top: 32 }}
+            />
+            <Sparkle
+              color="#60A5FA"
+              size={12}
+              style={{ position: "absolute", right: 46, top: 36 }}
+            />
+            <Sparkle
+              color="#F59E0B"
+              size={14}
+              style={{ position: "absolute", right: 30, top: 82 }}
+            />
+
+            <Image
+              source={images.mascotAuth}
+              style={styles.mascotImage}
+              resizeMode="contain"
+            />
+          </View>
+
+          {/* EMAIL INPUT CARD (NO PASSWORD FIELD AS SPECIFIED) */}
+          <View className="mb-5 rounded-2xl border border-border bg-white px-4 py-2.5">
+            <Text className="font-poppins-medium text-[12px] text-[#8E95A5]">
+              Email
+            </Text>
+            <TextInput
+              value={email}
+              onChangeText={setEmail}
+              placeholder="alex@gmail.com"
+              placeholderTextColor="#8E95A5"
+              keyboardType="email-address"
+              autoCapitalize="none"
+              autoCorrect={false}
+              className="mt-0.5 font-poppins text-[15px] text-text-primary"
+              style={styles.textInputStyle}
+            />
+          </View>
+
+          {/* MAIN SIGN IN BUTTON */}
+          <TouchableOpacity
+            activeOpacity={0.88}
+            onPress={handleSignIn}
+            style={styles.buttonShadow}
+            className="mb-5 h-14 w-full items-center justify-center rounded-2xl bg-lingua-purple"
+          >
+            <Text className="font-poppins-semibold text-[17px] text-white">
+              Sign In
+            </Text>
+          </TouchableOpacity>
+
+          {/* DIVIDER */}
+          <View className="mb-5 flex-row items-center">
+            <View className="h-[1px] flex-1 bg-border" />
+            <Text className="px-3 font-poppins text-[13px] text-text-secondary">
+              or continue with
+            </Text>
+            <View className="h-[1px] flex-1 bg-border" />
+          </View>
+
+          {/* SOCIAL AUTH BUTTONS */}
+          <View className="gap-3">
+            {/* Google */}
+            <TouchableOpacity
+              activeOpacity={0.85}
+              onPress={() => handleSocialAuth("Google")}
+              className="relative h-14 w-full flex-row items-center justify-center rounded-2xl border border-border bg-white px-4"
+            >
+              <Image
+                source={images.googleIcon}
+                style={styles.socialIcon}
+                resizeMode="contain"
+              />
+              <Text className="font-poppins-medium text-[15px] text-text-primary">
+                Continue with Google
+              </Text>
+            </TouchableOpacity>
+
+            {/* Facebook */}
+            <TouchableOpacity
+              activeOpacity={0.85}
+              onPress={() => handleSocialAuth("Facebook")}
+              className="relative h-14 w-full flex-row items-center justify-center rounded-2xl border border-border bg-white px-4"
+            >
+              <Image
+                source={images.facebookIcon}
+                style={styles.socialIcon}
+                resizeMode="contain"
+              />
+              <Text className="font-poppins-medium text-[15px] text-text-primary">
+                Continue with Facebook
+              </Text>
+            </TouchableOpacity>
+
+            {/* Apple */}
+            <TouchableOpacity
+              activeOpacity={0.85}
+              onPress={() => handleSocialAuth("Apple")}
+              className="relative h-14 w-full flex-row items-center justify-center rounded-2xl border border-border bg-white px-4"
+            >
+              <Image
+                source={images.appleIcon}
+                style={styles.socialIcon}
+                resizeMode="contain"
+              />
+              <Text className="font-poppins-medium text-[15px] text-text-primary">
+                Continue with Apple
+              </Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+
+        {/* FOOTER */}
+        <View className="mt-8 flex-row items-center justify-center pb-2">
+          <Text className="font-poppins text-[14px] text-text-secondary">
+            Don&apos;t have an account?{" "}
+          </Text>
+          <TouchableOpacity
+            activeOpacity={0.7}
+            onPress={() => router.push("/sign-up")}
+          >
+            <Text className="font-poppins-semibold text-[14px] text-lingua-purple">
+              Sign up
+            </Text>
+          </TouchableOpacity>
+        </View>
+      </ScrollView>
+
+      {/* VERIFICATION MODAL */}
+      <VerificationModal
+        visible={isVerificationVisible}
+        onClose={() => setIsVerificationVisible(false)}
+        email={email}
+      />
+    </SafeAreaView>
+  );
+}
+
+const styles = StyleSheet.create({
+  safeArea: {
+    flex: 1,
+    backgroundColor: "#FFFFFF",
+  },
+  scrollContent: {
+    flexGrow: 1,
+    justifyContent: "space-between",
+    paddingHorizontal: 24,
+    paddingTop: 8,
+    paddingBottom: 24,
+  },
+  backButton: {
+    width: 36,
+    height: 36,
+    justifyContent: "center",
+    alignItems: "flex-start",
+  },
+  backChevron: {
+    width: 12,
+    height: 12,
+    borderTopWidth: 2.4,
+    borderLeftWidth: 2.4,
+    borderColor: "#0D132B",
+    transform: [{ rotate: "-45deg" }],
+    marginLeft: 2,
+  },
+  mascotSection: {
+    position: "relative",
+    alignItems: "center",
+    justifyContent: "center",
+    marginTop: 6,
+    marginBottom: -4,
+  },
+  mascotImage: {
+    width: 170,
+    height: 140,
+  },
+  sparkleContainer: {
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  sparkleArm: {
+    position: "absolute",
+  },
+  textInputStyle: {
+    paddingVertical: 0,
+    marginVertical: 0,
+    paddingHorizontal: 0,
+  },
+  buttonShadow: {
+    shadowColor: "#6C4EF5",
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.28,
+    shadowRadius: 14,
+    elevation: 4,
+  },
+  socialIcon: {
+    position: "absolute",
+    left: 20,
+    width: 22,
+    height: 22,
+  },
+});

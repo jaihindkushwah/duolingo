@@ -1,8 +1,11 @@
 import androidIconBackground from "@/assets/images/android-icon-background.png";
 import androidIconForeground from "@/assets/images/android-icon-foreground.png";
 import androidIconMonochrome from "@/assets/images/android-icon-monochrome.png";
+import appleIcon from "@/assets/images/apple-icon.png";
 import earth from "@/assets/images/earth.png";
+import facebookIcon from "@/assets/images/facebook-icon.png";
 import favicon from "@/assets/images/favicon.png";
+import googleIcon from "@/assets/images/google-icon.png";
 import icon from "@/assets/images/icon.png";
 import mascotAuth from "@/assets/images/mascot-auth.png";
 import mascotWelcome from "@/assets/images/mascot-welcome.png";
@@ -18,8 +21,11 @@ export const images = {
   androidIconBackground,
   androidIconForeground,
   androidIconMonochrome,
+  appleIcon,
   earth,
+  facebookIcon,
   favicon,
+  googleIcon,
   icon,
   mascotAuth,
   mascotWelcome,
