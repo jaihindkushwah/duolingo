@@ -4,7 +4,7 @@ type LearningStartedLog = {
   entryPoint: string;
   languageId: string;
   unitNumber: number;
-  level: number;
+  level: string | number;
 };
 
 type DailyPlanItemToggledLog = {

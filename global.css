@@ -281,6 +281,46 @@
   padding-horizontal: 16px;
 }
 
+/* ==========================================================================
+   LESSONS SCREEN BEM UTILITIES
+   ========================================================================== */
+@utility lesson-card {
+  background-color: #FFFFFF;
+  border-width: 1.2px;
+  border-color: #F0F2F6;
+  border-radius: 20px;
+  padding-horizontal: 20px;
+  padding-vertical: 16px;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+}
+
+@utility lesson-card--active {
+  border-width: 1.8px;
+  border-color: #6366F1;
+  background-color: #FAF9FF;
+}
+
+@utility lesson-segmented-track {
+  flex-direction: row;
+  background-color: #EEF0F7;
+  border-radius: 20px;
+  padding: 4px;
+}
+
+@utility lesson-tab-btn {
+  flex: 1;
+  height: 44px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 16px;
+}
+
+@utility lesson-tab-btn--active {
+  background-color: #FFFFFF;
+}
+
 /* Browser default reset for web inputs */
 input,
 textarea {

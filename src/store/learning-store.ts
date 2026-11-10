@@ -19,6 +19,7 @@ export interface LearningState {
   currentLevel: string;
   todayPlan: TodayPlanItem[];
   completedLessonIds: string[];
+  selectedLessonId: string | null;
   hasHydrated: boolean;
 
   // Actions
@@ -26,6 +27,7 @@ export interface LearningState {
   togglePlanItem: (id: string) => void;
   addXp: (amount: number) => void;
   setDailyXp: (xp: number) => void;
+  setSelectedLessonId: (id: string | null) => void;
   completeLesson: (lessonId: string, xpReward?: number) => void;
   resetDailyGoal: () => void;
 }
@@ -66,10 +68,21 @@ export const useLearningStore = create<LearningState>()(
       currentUnitNumber: 3,
       currentLevel: "A1",
       todayPlan: DEFAULT_TODAY_PLAN,
-      completedLessonIds: ["es-unit-1-lesson-1", "es-unit-2-lesson-1"],
+      completedLessonIds: [
+        "es-unit-1-lesson-1",
+        "es-unit-2-lesson-1",
+        "es-unit-3-lesson-1",
+        "es-unit-3-lesson-2",
+      ],
+      selectedLessonId: "es-unit-3-lesson-3",
       hasHydrated: false,
 
       setHasHydrated: (status: boolean) => set({ hasHydrated: status }),
+
+      setSelectedLessonId: (id: string | null) =>
+        set({
+          selectedLessonId: id,
+        }),
 
       togglePlanItem: (id: string) =>
         set((state) => ({
@@ -124,6 +137,7 @@ export const useLearningStore = create<LearningState>()(
         currentLevel: state.currentLevel,
         todayPlan: state.todayPlan,
         completedLessonIds: state.completedLessonIds,
+        selectedLessonId: state.selectedLessonId,
       }),
       onRehydrateStorage: () => () => {
         useLearningStore.setState({ hasHydrated: true });

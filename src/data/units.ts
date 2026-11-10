@@ -1,7 +1,9 @@
 import { Unit } from "@/types/learning";
 
 export const UNITS: Unit[] = [
-  // --- Spanish Units ---
+  // =========================================================================
+  // SPANISH UNITS
+  // =========================================================================
   {
     id: "es-unit-1",
     languageId: "es",
@@ -35,30 +37,41 @@ export const UNITS: Unit[] = [
     id: "es-unit-3",
     languageId: "es",
     unitNumber: 3,
-    title: "Family & Everyday Life",
-    description: "Talk about your family, friends, and everyday routines.",
-    themeColor: "#1CB0F6",
-    icon: "users",
+    title: "At the Café",
+    description: "Order drinks, chat about daily life, navigate travel, and master everyday conversations.",
+    themeColor: "#6C4EF5",
+    icon: "coffee",
     lessonIds: [
       "es-unit-3-lesson-1",
+      "es-unit-3-lesson-2",
+      "es-unit-3-lesson-3",
+      "es-unit-3-lesson-4",
+      "es-unit-3-lesson-5",
+      "es-unit-3-lesson-6",
     ],
-    totalXp: 25,
+    totalXp: 120,
   },
 
-  // --- French Units ---
+  // =========================================================================
+  // FRENCH UNITS
+  // =========================================================================
   {
     id: "fr-unit-1",
     languageId: "fr",
     unitNumber: 1,
-    title: "First Steps & Salutations",
-    description: "Learn essential Parisian greetings, polite replies, and fundamental expressions.",
+    title: "At the Café",
+    description: "Learn essential Parisian greetings, café etiquette, and everyday city conversations.",
     themeColor: "#1CB0F6",
-    icon: "sparkles",
+    icon: "coffee",
     lessonIds: [
       "fr-unit-1-lesson-1",
       "fr-unit-1-lesson-2",
+      "fr-unit-1-lesson-3",
+      "fr-unit-1-lesson-4",
+      "fr-unit-1-lesson-5",
+      "fr-unit-1-lesson-6",
     ],
-    totalXp: 40,
+    totalXp: 120,
   },
   {
     id: "fr-unit-2",
@@ -74,35 +87,114 @@ export const UNITS: Unit[] = [
     totalXp: 25,
   },
 
-  // --- German Units ---
+  // =========================================================================
+  // GERMAN UNITS
+  // =========================================================================
   {
     id: "de-unit-1",
     languageId: "de",
     unitNumber: 1,
-    title: "Hallo & Willkommen",
-    description: "Discover simple greetings, polite phrases, and basic introductions in German.",
+    title: "At the Café",
+    description: "Discover simple greetings, café ordering, and essential German daily conversations.",
     themeColor: "#58CC02",
-    icon: "smile",
+    icon: "coffee",
     lessonIds: [
       "de-unit-1-lesson-1",
       "de-unit-1-lesson-2",
+      "de-unit-1-lesson-3",
+      "de-unit-1-lesson-4",
+      "de-unit-1-lesson-5",
+      "de-unit-1-lesson-6",
     ],
-    totalXp: 35,
+    totalXp: 120,
   },
 
-  // --- Japanese Units ---
+  // =========================================================================
+  // JAPANESE UNITS
+  // =========================================================================
   {
     id: "ja-unit-1",
     languageId: "ja",
     unitNumber: 1,
-    title: "First Greetings & Politeness",
-    description: "Say hello, bow with respect, and learn the most important Japanese courtesy words.",
+    title: "At the Café",
+    description: "Say hello, order drinks at a kissaten, navigate Tokyo, and learn courteous Japanese.",
     themeColor: "#FF4B4B",
-    icon: "sun",
+    icon: "coffee",
     lessonIds: [
       "ja-unit-1-lesson-1",
+      "ja-unit-1-lesson-2",
+      "ja-unit-1-lesson-3",
+      "ja-unit-1-lesson-4",
+      "ja-unit-1-lesson-5",
+      "ja-unit-1-lesson-6",
     ],
-    totalXp: 20,
+    totalXp: 120,
+  },
+
+  // =========================================================================
+  // KOREAN UNITS
+  // =========================================================================
+  {
+    id: "ko-unit-1",
+    languageId: "ko",
+    unitNumber: 1,
+    title: "At the Café",
+    description: "Master Hangul greetings, order iced Americano at a Seoul café, and explore daily life.",
+    themeColor: "#FF4B4B",
+    icon: "coffee",
+    lessonIds: [
+      "ko-unit-1-lesson-1",
+      "ko-unit-1-lesson-2",
+      "ko-unit-1-lesson-3",
+      "ko-unit-1-lesson-4",
+      "ko-unit-1-lesson-5",
+      "ko-unit-1-lesson-6",
+    ],
+    totalXp: 120,
+  },
+
+  // =========================================================================
+  // CHINESE UNITS
+  // =========================================================================
+  {
+    id: "zh-unit-1",
+    languageId: "zh",
+    unitNumber: 1,
+    title: "At the Café",
+    description: "Learn practical Mandarin greetings, order tea & coffee, and chat about everyday topics.",
+    themeColor: "#FF9600",
+    icon: "coffee",
+    lessonIds: [
+      "zh-unit-1-lesson-1",
+      "zh-unit-1-lesson-2",
+      "zh-unit-1-lesson-3",
+      "zh-unit-1-lesson-4",
+      "zh-unit-1-lesson-5",
+      "zh-unit-1-lesson-6",
+    ],
+    totalXp: 120,
+  },
+
+  // =========================================================================
+  // ITALIAN UNITS
+  // =========================================================================
+  {
+    id: "it-unit-1",
+    languageId: "it",
+    unitNumber: 1,
+    title: "At the Café",
+    description: "Master Italian greetings, authentic espresso ordering, and expressive daily conversation.",
+    themeColor: "#CE82FF",
+    icon: "coffee",
+    lessonIds: [
+      "it-unit-1-lesson-1",
+      "it-unit-1-lesson-2",
+      "it-unit-1-lesson-3",
+      "it-unit-1-lesson-4",
+      "it-unit-1-lesson-5",
+      "it-unit-1-lesson-6",
+    ],
+    totalXp: 120,
   },
 ];
 
