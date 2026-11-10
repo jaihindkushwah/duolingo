@@ -1,5 +1,6 @@
-import { Image, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Image, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { Link } from "expo-router";
 import { images } from "@/constants/images";
 
 export default function Index() {
@@ -9,6 +10,36 @@ export default function Index() {
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
       >
+        {/* SCREENS NAVIGATION */}
+        <View className="mb-6 rounded-2xl border border-lingua-purple/20 bg-white p-5 shadow-sm">
+          <Text className="font-poppins-bold text-xs uppercase tracking-wider text-lingua-purple">
+            Navigation
+          </Text>
+          <Link href="/onboarding" asChild>
+            <TouchableOpacity
+              activeOpacity={0.85}
+              className="mt-3 flex-row items-center justify-between rounded-xl bg-lingua-purple px-4 py-3.5 shadow-sm"
+            >
+              <View className="flex-row items-center gap-3">
+                <Image
+                  source={images.mascotLogo}
+                  style={styles.navLogo}
+                  resizeMode="contain"
+                />
+                <View>
+                  <Text className="font-poppins-bold text-[15px] text-white">
+                    Onboarding Screen
+                  </Text>
+                  <Text className="font-poppins text-xs text-white/80">
+                    Open the welcome onboarding experience
+                  </Text>
+                </View>
+              </View>
+              <View style={styles.navChevron} />
+            </TouchableOpacity>
+          </Link>
+        </View>
+
         {/* BRAND SECTION */}
         <View className="mb-6 rounded-2xl border border-border bg-white p-6 shadow-sm">
           <Text className="font-poppins-bold text-xs uppercase tracking-wider text-lingua-purple">
@@ -312,6 +343,19 @@ const styles = StyleSheet.create({
   logoImage: {
     width: 48,
     height: 48,
+  },
+  navLogo: {
+    width: 36,
+    height: 36,
+  },
+  navChevron: {
+    width: 8,
+    height: 8,
+    borderTopWidth: 2,
+    borderRightWidth: 2,
+    borderColor: "#FFFFFF",
+    transform: [{ rotate: "45deg" }],
+    marginRight: 4,
   },
   streakIcon: {
     width: 16,
