@@ -1,5 +1,7 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useRef, useState } from "react";
 import {
+  ActivityIndicator,
+  Alert,
   KeyboardAvoidingView,
   Modal,
   Platform,
@@ -16,6 +18,8 @@ interface VerificationModalProps {
   visible: boolean;
   onClose: () => void;
   email?: string;
+  onVerify?: (code: string) => Promise<{ success: boolean; error?: string }>;
+  onResend?: () => Promise<{ success: boolean; error?: string }>;
   onSuccess?: () => void;
 }
 
@@ -23,50 +27,106 @@ export function VerificationModal({
   visible,
   onClose,
   email = "",
+  onVerify,
+  onResend,
   onSuccess,
 }: VerificationModalProps) {
   const [code, setCode] = useState("");
+  const [isVerifying, setIsVerifying] = useState(false);
+  const [isResending, setIsResending] = useState(false);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const inputRef = useRef<React.ComponentRef<typeof TextInput>>(null);
   const router = useRouter();
 
-  // Focus input when modal becomes visible
-  useEffect(() => {
-    if (visible) {
-      const timer = setTimeout(() => {
-        inputRef.current?.focus();
-      }, 100);
-      return () => clearTimeout(timer);
-    }
-  }, [visible]);
-
   const handleClose = () => {
     setCode("");
+    setErrorMessage(null);
+    setIsVerifying(false);
+    setIsResending(false);
     onClose();
   };
 
-  // When 6th digit is entered, automatically navigate to home route (/)
-  useEffect(() => {
-    if (code.length === 6) {
-      const timer = setTimeout(() => {
-        onClose();
+  const handleCompleteCode = async (verificationCode: string) => {
+    if (onVerify) {
+      setIsVerifying(true);
+      setErrorMessage(null);
+
+      try {
+        const result = await onVerify(verificationCode);
+        setIsVerifying(false);
+
+        if (result.success) {
+          handleClose();
+          if (onSuccess) {
+            onSuccess();
+          } else {
+            router.replace("/");
+          }
+        } else {
+          setErrorMessage(result.error || "Invalid verification code");
+          setCode("");
+          inputRef.current?.focus();
+        }
+      } catch (err: unknown) {
+        setIsVerifying(false);
+        const maybeError = err as { message?: string };
+        setErrorMessage(maybeError?.message || "Verification failed");
+        setCode("");
+        inputRef.current?.focus();
+      }
+    } else {
+      setTimeout(() => {
+        handleClose();
         if (onSuccess) {
           onSuccess();
         } else {
           router.replace("/");
         }
       }, 350);
-      return () => clearTimeout(timer);
     }
-  }, [code, onClose, onSuccess, router]);
+  };
 
   const handleChangeText = (text: string) => {
-    // Only allow numbers, max 6 digits
+    if (isVerifying) return;
+    setErrorMessage(null);
     const cleaned = text.replace(/[^0-9]/g, "").slice(0, 6);
     setCode(cleaned);
+
+    if (cleaned.length === 6) {
+      void handleCompleteCode(cleaned);
+    }
   };
 
   const handleBoxPress = () => {
-    inputRef.current?.focus();
+    if (!isVerifying) {
+      inputRef.current?.focus();
+    }
+  };
+
+  const handleResendPress = async () => {
+    if (isVerifying || isResending) return;
+    setCode("");
+    setErrorMessage(null);
+
+    if (onResend) {
+      setIsResending(true);
+      try {
+        const result = await onResend();
+        if (result.success) {
+          Alert.alert("Code Sent", "A new verification code has been sent to your email.");
+        } else {
+          setErrorMessage(result.error || "Failed to resend code.");
+        }
+      } catch (err: unknown) {
+        const maybeError = err as { message?: string };
+        setErrorMessage(maybeError?.message || "Failed to resend code.");
+      } finally {
+        setIsResending(false);
+        inputRef.current?.focus();
+      }
+    } else {
+      inputRef.current?.focus();
+    }
   };
 
   return (
@@ -77,7 +137,12 @@ export function VerificationModal({
       statusBarTranslucent={true}
       onShow={() => {
         setCode("");
-        inputRef.current?.focus();
+        setErrorMessage(null);
+        setIsVerifying(false);
+        setIsResending(false);
+        setTimeout(() => {
+          inputRef.current?.focus();
+        }, 80);
       }}
       onRequestClose={handleClose}
     >
@@ -140,16 +205,34 @@ export function VerificationModal({
                       styles.codeBox,
                       isCurrent && styles.codeBoxCurrent,
                       isFilled && styles.codeBoxFilled,
+                      Boolean(errorMessage) && styles.codeBoxError,
                     ]}
                   >
                     <Text style={styles.digitText}>{digit}</Text>
-                    {isCurrent && !isFilled && (
+                    {isCurrent && !isFilled && !isVerifying && (
                       <View style={styles.cursorIndicator} />
                     )}
                   </View>
                 );
               })}
             </TouchableOpacity>
+
+            {/* ERROR MESSAGE IF ANY */}
+            {errorMessage ? (
+              <Text className="mb-3 text-center font-poppins text-[12px] text-error">
+                {errorMessage}
+              </Text>
+            ) : null}
+
+            {/* VERIFYING SPINNER IF ACTIVE */}
+            {isVerifying ? (
+              <View className="mb-3 flex-row items-center justify-center gap-2">
+                <ActivityIndicator size="small" color="#6C4EF5" />
+                <Text className="font-poppins text-[12px] text-lingua-purple">
+                  Verifying code...
+                </Text>
+              </View>
+            ) : null}
 
             {/* HIDDEN NUMBER PAD INPUT */}
             <TextInput
@@ -161,6 +244,7 @@ export function VerificationModal({
               style={styles.hiddenInput}
               autoFocus={true}
               caretHidden={true}
+              editable={!isVerifying}
             />
 
             {/* RESEND PROMPT */}
@@ -170,13 +254,11 @@ export function VerificationModal({
               </Text>
               <TouchableOpacity
                 activeOpacity={0.7}
-                onPress={() => {
-                  setCode("");
-                  inputRef.current?.focus();
-                }}
+                onPress={handleResendPress}
+                disabled={isResending || isVerifying}
               >
                 <Text className="font-poppins-semibold text-[13px] text-lingua-purple">
-                  Resend
+                  {isResending ? "Resending..." : "Resend"}
                 </Text>
               </TouchableOpacity>
             </View>
@@ -274,6 +356,9 @@ const styles = StyleSheet.create({
   codeBoxFilled: {
     borderColor: "#6C4EF5",
     backgroundColor: "#FFFFFF",
+  },
+  codeBoxError: {
+    borderColor: "#FF4D4F",
   },
   digitText: {
     fontFamily: "Poppins-Bold",

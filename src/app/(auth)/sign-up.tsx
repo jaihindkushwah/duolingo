@@ -1,5 +1,7 @@
 import React, { useState } from "react";
 import {
+  ActivityIndicator,
+  Alert,
   Image,
   ScrollView,
   StyleSheet,
@@ -10,8 +12,10 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
+import { useSignUp, useSSO } from "@clerk/expo";
 import { images } from "@/constants/images";
 import { VerificationModal } from "@/components/verification-modal";
+import { getClerkErrorMessage } from "@/lib/clerk";
 
 function Sparkle({
   color,
@@ -67,10 +71,17 @@ function ChevronBack() {
 
 export default function SignUpScreen() {
   const router = useRouter();
+  const { signUp, fetchStatus } = useSignUp();
+  const { startSSOFlow } = useSSO();
+
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [isVerificationVisible, setIsVerificationVisible] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isSocialLoading, setIsSocialLoading] = useState(false);
+
+  const isBusy = isSubmitting || isSocialLoading || fetchStatus === "fetching";
 
   const handleBack = () => {
     if (router.canGoBack()) {
@@ -80,13 +91,131 @@ export default function SignUpScreen() {
     }
   };
 
-  const handleSignUp = () => {
-    setIsVerificationVisible(true);
+  const handleSignUp = async () => {
+    const trimmedEmail = email.trim();
+    if (!trimmedEmail) {
+      Alert.alert("Email Required", "Please enter your email address.");
+      return;
+    }
+
+    if (!password) {
+      Alert.alert("Password Required", "Please enter a password.");
+      return;
+    }
+
+    setIsSubmitting(true);
+    try {
+      const { error: signUpError } = await signUp.password({
+        emailAddress: trimmedEmail,
+        password,
+      });
+
+      if (signUpError) {
+        Alert.alert("Sign Up Failed", getClerkErrorMessage(signUpError));
+        return;
+      }
+
+      const { error: sendCodeError } =
+        await signUp.verifications.sendEmailCode();
+      if (sendCodeError) {
+        Alert.alert("Verification Error", getClerkErrorMessage(sendCodeError));
+        return;
+      }
+
+      setIsVerificationVisible(true);
+    } catch (err: any) {
+      Alert.alert("Sign Up Failed", getClerkErrorMessage(err));
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
-  const handleSocialAuth = (provider: string) => {
-    // Show verification modal for email-linked flow or navigate
-    setIsVerificationVisible(true);
+  const handleVerifyCode = async (code: string) => {
+    const { error } = await signUp.verifications.verifyEmailCode({ code });
+    if (error) {
+      return { success: false, error: getClerkErrorMessage(error) };
+    }
+
+    if (signUp.status === "complete") {
+      await signUp.finalize();
+      return { success: true };
+    }
+
+    return {
+      success: false,
+      error: "Sign up incomplete. Additional steps required.",
+    };
+  };
+
+  const handleResendCode = async () => {
+    const { error } = await signUp.verifications.sendEmailCode();
+    if (error) {
+      return { success: false, error: getClerkErrorMessage(error) };
+    }
+    return { success: true };
+  };
+
+  const handleSocialAuth = async (provider: string) => {
+    if (isBusy) return;
+
+    if (provider === "Google") {
+      setIsSocialLoading(true);
+      try {
+        const { createdSessionId, setActive } = await startSSOFlow({
+          strategy: "oauth_google",
+        });
+
+        if (createdSessionId && setActive) {
+          await setActive({ session: createdSessionId });
+          router.replace("/");
+        }
+      } catch (err: any) {
+        console.error("Google SSO error:", err);
+        Alert.alert("Google Sign In", getClerkErrorMessage(err));
+      } finally {
+        setIsSocialLoading(false);
+      }
+    } else if (provider === "Facebook") {
+      setIsSocialLoading(true);
+      try {
+        const { createdSessionId, setActive } = await startSSOFlow({
+          strategy: "oauth_facebook",
+        });
+
+        if (createdSessionId && setActive) {
+          await setActive({ session: createdSessionId });
+          router.replace("/");
+        }
+      } catch (err: any) {
+        console.error("Facebook SSO error:", err);
+        Alert.alert(
+          "Facebook Sign In",
+          "Facebook authentication is not enabled on this Clerk instance. Please enable Facebook under Social connections in your Clerk Dashboard."
+        );
+      } finally {
+        setIsSocialLoading(false);
+      }
+    } else if (provider === "Apple") {
+      setIsSocialLoading(true);
+      try {
+        const { createdSessionId, setActive } = await startSSOFlow({
+          strategy: "oauth_apple",
+        });
+
+        if (createdSessionId && setActive) {
+          await setActive({ session: createdSessionId });
+          router.replace("/");
+        }
+      } catch (err: any) {
+        console.error("Apple SSO error:", err);
+        Alert.alert(
+          "Apple Sign In",
+          "Apple authentication is not enabled on this Clerk instance. Please enable Apple under Social connections in your Clerk Dashboard."
+        );
+      } finally {
+        setIsSocialLoading(false);
+      }
+    }
   };
 
   return (
@@ -159,6 +288,7 @@ export default function SignUpScreen() {
               autoCorrect={false}
               className="mt-0.5 font-poppins text-[15px] text-text-primary"
               style={styles.textInputStyle}
+              editable={!isBusy}
             />
           </View>
 
@@ -178,6 +308,7 @@ export default function SignUpScreen() {
                 autoCorrect={false}
                 className="mt-0.5 font-poppins text-[15px] text-text-primary"
                 style={styles.textInputStyle}
+                editable={!isBusy}
               />
             </View>
             <TouchableOpacity
@@ -195,12 +326,17 @@ export default function SignUpScreen() {
           <TouchableOpacity
             activeOpacity={0.88}
             onPress={handleSignUp}
-            style={styles.buttonShadow}
+            disabled={isBusy}
+            style={[styles.buttonShadow, isBusy && styles.buttonDisabled]}
             className="mb-5 h-14 w-full items-center justify-center rounded-2xl bg-lingua-purple"
           >
-            <Text className="font-poppins-semibold text-[17px] text-white">
-              Sign Up
-            </Text>
+            {isSubmitting ? (
+              <ActivityIndicator size="small" color="#FFFFFF" />
+            ) : (
+              <Text className="font-poppins-semibold text-[17px] text-white">
+                Sign Up
+              </Text>
+            )}
           </TouchableOpacity>
 
           {/* DIVIDER */}
@@ -218,6 +354,7 @@ export default function SignUpScreen() {
             <TouchableOpacity
               activeOpacity={0.85}
               onPress={() => handleSocialAuth("Google")}
+              disabled={isBusy}
               className="relative h-14 w-full flex-row items-center justify-center rounded-2xl border border-border bg-white px-4"
             >
               <Image
@@ -234,6 +371,7 @@ export default function SignUpScreen() {
             <TouchableOpacity
               activeOpacity={0.85}
               onPress={() => handleSocialAuth("Facebook")}
+              disabled={isBusy}
               className="relative h-14 w-full flex-row items-center justify-center rounded-2xl border border-border bg-white px-4"
             >
               <Image
@@ -250,6 +388,7 @@ export default function SignUpScreen() {
             <TouchableOpacity
               activeOpacity={0.85}
               onPress={() => handleSocialAuth("Apple")}
+              disabled={isBusy}
               className="relative h-14 w-full flex-row items-center justify-center rounded-2xl border border-border bg-white px-4"
             >
               <Image
@@ -262,6 +401,9 @@ export default function SignUpScreen() {
               </Text>
             </TouchableOpacity>
           </View>
+
+          {/* CLERK BOT PROTECTION MOUNT POINT */}
+          <View nativeID="clerk-captcha" />
         </View>
 
         {/* FOOTER */}
@@ -272,6 +414,7 @@ export default function SignUpScreen() {
           <TouchableOpacity
             activeOpacity={0.7}
             onPress={() => router.push("/sign-in")}
+            disabled={isBusy}
           >
             <Text className="font-poppins-semibold text-[14px] text-lingua-purple">
               Log in
@@ -285,6 +428,9 @@ export default function SignUpScreen() {
         visible={isVerificationVisible}
         onClose={() => setIsVerificationVisible(false)}
         email={email}
+        onVerify={handleVerifyCode}
+        onResend={handleResendCode}
+        onSuccess={() => router.replace("/")}
       />
     </SafeAreaView>
   );
@@ -346,6 +492,9 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.28,
     shadowRadius: 14,
     elevation: 4,
+  },
+  buttonDisabled: {
+    opacity: 0.7,
   },
   socialIcon: {
     position: "absolute",
